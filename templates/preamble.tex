@@ -1,0 +1,77 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=18mm,top=19mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage[protrusion=true,expansion=false]{microtype}
+
+\setlength{\columnsep}{7mm}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\frenchspacing
+\widowpenalty=10000 \clubpenalty=10000
+\raggedbottom
+
+\newlength{\labw}\setlength{\labw}{14mm}
+\newlength{\gw}\setlength{\gw}{12mm}
+\newlength{\gs}\setlength{\gs}{1.5mm}
+\newlength{\bitw}\setlength{\bitw}{52.5mm}
+\newlength{\mkw}\setlength{\mkw}{2.4mm}
+\newlength{\hexw}\setlength{\hexw}{11mm}
+
+% label / bits / marker / hex
+\newcommand{\grp}[1]{\makebox[\gw][l]{\ttfamily\fontsize{7.6}{8.6}\selectfont #1}}
+\newcommand{\rw}[7]{%
+  \par\nopagebreak\noindent
+  \makebox[\labw][l]{\footnotesize #1}%
+  \grp{#2}\hspace{\gs}\grp{#3}\hspace{\gs}\grp{#4}\hspace{\gs}\grp{#5}%
+  \makebox[\mkw][l]{\footnotesize #6}%
+  \makebox[\hexw][r]{\ttfamily\fontsize{7.2}{8.6}\selectfont #7}\par}
+\newcommand{\rr}{\par\noindent\hspace{\labw}\rule{\bitw}{0.4pt}\par}
+\newcommand{\gap}{\medskip}
+
+\newcommand{\bodytext}[1]{\par\medskip\noindent #1\par\medskip}
+
+
+\newcounter{sct}
+\newcommand{\parthead}[1]{\par\addvspace{3.5ex plus 1ex minus .2ex}%
+  \needspace{22\baselineskip}\refstepcounter{sct}%
+  \noindent{\bfseries\large\arabic{sct}\quad #1}\par\smallskip
+  \hrule height 0.5pt\par\nobreak\addvspace{2.3ex}}
+
+\newcommand{\roundhead}[3]{%
+  \par\addvspace{3ex plus .5ex}\needspace{46\baselineskip}\noindent
+  \makebox[0.42\linewidth][l]{\bfseries Round #1}%
+  \hfill{\footnotesize$K=\,$\texttt{#2}\quad$W=\,$\texttt{#3}}%
+  \par\smallskip\hrule height 0.4pt\par\nobreak\addvspace{1.8ex}}
+
+\newcommand{\blockhead}[2]{%
+  \par\addvspace{2.5ex plus .5ex}\needspace{14\baselineskip}\noindent
+  #1\hfill{\footnotesize #2}\par\nobreak\addvspace{1.5ex}}
+
+\newcommand{\stateline}[9]{\par\addvspace{1.5ex}\noindent
+  \hrule height 0.4pt\par\smallskip\noindent
+  {\footnotesize After round #1:}\par\noindent
+  {\ttfamily\fontsize{7}{8.4}\selectfont
+   a=#2\ \ b=#3\ \ c=#4\ \ d=#5\par\noindent
+   e=#6\ \ f=#7\ \ g=#8\ \ h=#9}\par}
+
+\newcommand{\digest}[2]{\par\smallskip\noindent
+  {\ttfamily\fontsize{7.6}{8.6}\selectfont #1\par\noindent #2}\par\medskip}
+
+\newcommand{\wordtable}[1]{\par\smallskip\noindent
+ {\footnotesize\begin{tabular}{@{}r@{\quad}l@{\quad}l@{\quad}r@{\quad}l@{}}
+ \toprule
+ & Bits & Source & Index & Word\\ \midrule
+ #1 \bottomrule\end{tabular}}\par\medskip}
+
+\newcommand{\mnem}[1]{\par\smallskip\noindent #1\par\medskip}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\scshape \DocRunningHead}
+\fancyhead[R]{\footnotesize\thepage}
+\fancyfoot[C]{\footnotesize $^{n}$\,carry of $n$ discarded from the leftmost column: reduction modulo $2^{32}$}
+

@@ -1,0 +1,28 @@
+CC0 1.0 Universal
+
+This dedication covers the generated PDFs only:
+
+    examples/sha256-abc.pdf
+    examples/sha256-bip39-demo.pdf
+    examples/sha256-genesis-1.pdf
+    examples/sha256-genesis-2.pdf
+    worksheets/worksheets.pdf
+
+and any PDF produced by running the code in this repository.
+
+To the extent possible under law, askii21m has waived all copyright and
+related or neighbouring rights to these files. They may be copied, modified,
+distributed and used, including for commercial purposes, without asking and
+without attribution.
+
+The work is published from Australia.
+
+The full legal text is at
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+The code that generates them is licensed separately, under the MIT licence in
+LICENSE.
+
+Note that a SHA-256 trace is a computation, not an authored work, so most of
+what these files contain is unlikely to attract copyright in the first place.
+This dedication is here to remove the question rather than to answer it.

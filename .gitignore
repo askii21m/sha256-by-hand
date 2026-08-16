@@ -1,0 +1,10 @@
+*.aux
+*.log
+*.out
+*.pdf
+!examples/*.pdf
+!worksheets/worksheets.pdf
+__pycache__/
+.idea/
+.DS_Store
+.audit/
