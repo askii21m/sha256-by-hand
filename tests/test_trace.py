@@ -1138,12 +1138,29 @@ def section_entry_points():
           sheets.count(r"\blankrow") > 16 and r"\end{document}" in sheets)
 
     rows = [ln for ln in make_worksheets.round_sheet(0)
-            if ln.startswith((r"\blankrow", r"\resultrow"))]
+            if ln.startswith((r"\blankrow", r"\resultrow", r"\givenrow"))]
     boxed = [ln.startswith(r"\resultrow") for ln in rows]
     traced = [bool(hx) for _, _, _, hx in
               rw_rows(round_bodies(emit(Trace(b"abc")))[0][1])]
     check("a check box sits on exactly the rows the trace gives hex for",
           boxed == traced)
+
+    def given_bits(line):
+        return "".join(re.findall(r"\\fcell\{([01])\}", line))
+
+    wrong = []
+    for i in range(8):
+        row = [l for l in make_worksheets.iv_sheet()
+               if l.startswith(r"\givenrow")][i]
+        if given_bits(row) != format(IV[i], "032b"):
+            wrong.append("H%d" % i)
+    for t in range(64):
+        row = [l for l in make_worksheets.round_sheet(t)
+               if l.startswith(r"\givenrow")][0]
+        if given_bits(row) != format(K[t], "032b"):
+            wrong.append("K%d" % t)
+    check_all("every prefilled row holds the constant it is labelled with",
+              wrong)
 
 
 SECTIONS = (

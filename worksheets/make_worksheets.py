@@ -32,6 +32,12 @@ PREAMBLE = r"""
 % one bit cell. \kk pulls neighbours together so their borders coincide
 % instead of sitting side by side and printing at double thickness.
 \newcommand{\cell}{\framebox[\cw][c]{\rule{0pt}{4.4mm}}}
+% a cell already holding its bit, for a value that is the same whatever the
+% message, so there is nothing to work out and nothing to check
+% the raisebox declares the same 4.4mm height and zero depth as the blank
+% cell's strut, so a filled row still sits on the same baseline as an empty
+% one, and lifts the digit off the baseline to sit centred in the cell
+\newcommand{\fcell}[1]{\framebox[\cw][c]{\raisebox{1mm}[4.4mm][0pt]{#1}}}
 \newcommand{\kk}{\kern-\fboxrule}
 \newcommand{\eight}{\cell\kk\cell\kk\cell\kk\cell\kk\cell\kk\cell\kk\cell\kk\cell}
 % operands carry no check box: the trace prints hexadecimal only for a
@@ -42,6 +48,12 @@ PREAMBLE = r"""
 \newcommand{\blankrow}[1]{\rowcells{#1}\par\vspace{0.6mm}}
 \newcommand{\resultrow}[1]{\rowcells{#1}%
   \hspace{3mm}\framebox[18mm][c]{\rule{0pt}{4.4mm}}\par\vspace{0.6mm}}
+% a given row sets its hexadecimal in type instead of boxing it, so a box on
+% the page always means a value the reader still owes
+\newcommand{\givenrow}[3]{%
+  \par\noindent\makebox[\labw][l]{\small #1}#2%
+  \hspace{3mm}\makebox[18mm][c]{\ttfamily\fontsize{7.2}{8.6}\selectfont #3}%
+  \par\vspace{0.6mm}}
 % the cell block is 32 cells and 3 gaps less the 28 kerns that pull cell
 % borders together, so the rule has to be measured, not guessed
 \newlength{\rulew}
@@ -51,6 +63,9 @@ PREAMBLE = r"""
 \newcommand{\ruleline}{\par\vspace{0.8mm}\noindent\hspace{\labw}%
   \rule{\rulew}{0.5pt}\par\vspace{0.8mm}}
 \newcommand{\grp}[1]{\par\vspace{2.5mm}\noindent{\small\itshape #1}\par\vspace{1mm}}
+% a row opens with a bare \par, so prose running straight into one has no
+% gap at all. \grp supplies its own; introductory prose has to say so.
+\newcommand{\beforerows}{\par\vspace{3.5mm}}
 
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -113,9 +128,20 @@ does not.
 """
 
 
+def given(label, value, show_hex=True):
+    """A row already filled in, for a constant the reader does not derive."""
+    bits = format(value, "032b")
+    groups = [r"\kk".join(r"\fcell{%s}" % b for b in bits[i:i + 8])
+              for i in range(0, 32, 8)]
+    return r"\givenrow{%s}{%s}{%s}" % (
+        label, r"\hspace{1.6mm}".join(groups),
+        "%08x" % value if show_hex else "")
+
+
 def schedule_sheet():
     out = [r"\section*{Message schedule}",
-           r"Sixteen words from the padded block:"]
+           r"Sixteen words from the padded block:",
+           r"\beforerows"]
     for t in range(16):
         out.append(r"\resultrow{$\mathrm{W}_{%d}$}" % t)
     out.append(r"\newpage")
@@ -165,8 +191,10 @@ def round_sheet(t):
 
     out.append(r"\grp{$T_1=h+\Sigma_1+\mathrm{Ch}+K_{%d}+\mathrm{W}_{%d}$}"
                % (t, t))
-    for lab in ("$h$", "$\\Sigma_1$", "Ch", "$K_{%d}$" % t,
-                "$\\mathrm{W}_{%d}$" % t, "carry"):
+    for lab in ("$h$", "$\\Sigma_1$", "Ch"):
+        out.append(r"\blankrow{%s}" % lab)
+    out.append(given("$K_{%d}$" % t, K[t], show_hex=False))
+    for lab in ("$\\mathrm{W}_{%d}$" % t, "carry"):
         out.append(r"\blankrow{%s}" % lab)
     out.append(r"\ruleline")
     out.append(r"\resultrow{$T_1$}")
@@ -211,12 +239,13 @@ def round_sheet(t):
 
 def iv_sheet():
     out = [r"\section*{The initial registers}",
-           r"Copy these into $a$ to $h$ before round 0. They are the "
-           r"fractional parts of the square roots of the first eight "
-           r"primes, and are the same for every message:"]
+           r"These are the fractional parts of the square roots of the "
+           r"first eight primes. They are the same for every message, so "
+           r"they are filled in already. Copy them into $a$ to $h$ before "
+           r"round 0:",
+           r"\beforerows"]
     for i, nm in enumerate("abcdefgh"):
-        out.append(r"\grp{$%s=H_{%d}=\mathtt{%08x}$}" % (nm, i, IV[i]))
-        out.append(r"\resultrow{$%s$}" % nm)
+        out.append(given(r"$%s=H_{%d}$" % (nm, i), IV[i]))
     out.append(r"\newpage")
     return out
 
